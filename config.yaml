@@ -1,0 +1,53 @@
+# ============================================================
+# Email Wake-Up Agent — behavior configuration
+# Tunable without code changes. Hot-reloadable via /api/config.
+# ============================================================
+
+gig:
+  title: "Brand identity refresh for early-stage SaaS"
+  description: |
+    1-week brand sprint for a seed-stage SaaS team:
+    logo refinement, color/type system, and a short brand guidelines doc.
+  duration: "1 week, ~5–10 hrs"
+
+negotiation:
+  budget_ceiling: 6000          # USD hard cap — never exceed
+  min_rate: 3000                # below this, walk away politely
+  opening_offer: 4000           # initial anchor for the first negotiation reply
+  walk_away_threshold: 8     # rounds (inbound+outbound pairs) before DEAD with no progress
+  max_reschedules: 3            # cancellations allowed before forcing walk-away
+
+agent:
+  tone: "warm, sharp, low-pressure; founder voice not recruiter; concise; never pushy"
+  signature: "— Justice"
+  sender_name: "Justice"
+  company_name: "Scrini"
+
+email:
+  reply_to: "agenticemail2026@gmail.com"
+  default_subject_prefix: ""
+
+calendar:
+  timezone: "America/Los_Angeles"
+  # Used only when CALENDAR_MODE=stub (otherwise we fetch from Cal.com live).
+  stub_slots:
+    - {id: "slot_2026-05-04_10:00", start: "2026-05-04T10:00:00-07:00", label: "Mon May 4, 10:00 AM PT"}
+    - {id: "slot_2026-05-05_14:00", start: "2026-05-05T14:00:00-07:00", label: "Tue May 5, 2:00 PM PT"}
+    - {id: "slot_2026-05-06_11:30", start: "2026-05-06T11:30:00-07:00", label: "Wed May 6, 11:30 AM PT"}
+    - {id: "slot_2026-05-07_15:00", start: "2026-05-07T15:00:00-07:00", label: "Thu May 7, 3:00 PM PT"}
+    - {id: "slot_2026-05-08_09:00", start: "2026-05-08T09:00:00-07:00", label: "Fri May 8, 9:00 AM PT"}
+
+llm:
+  model: "llama-3.1-8b-instant"
+  temperature: 0.4
+  summary_temperature: 0.2
+  summarize_every_n_turns: 4
+  max_recent_messages: 3
+  max_response_tokens: 400
+
+polling:
+  gmail_interval_seconds: 30
+  gmail_initial_lookback_days: 1
+
+confidence:
+  cancel_intent_threshold: 0.7  # below this, treat ambiguous cancels as objections instead

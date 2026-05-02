@@ -1,0 +1,40 @@
+# Production-shape overrides. Run with:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up
+#
+# Differences from dev:
+#   - No source bind mounts (image is the unit of deploy).
+#   - Backend runs without --reload, multiple workers.
+#   - Frontend served by nginx (multi-stage build) instead of Vite dev server.
+
+services:
+
+  api:
+    build:
+      target: runtime
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./credentials.json:/app/credentials.json:ro
+      - app_data:/app/data
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+
+  worker:
+    build:
+      target: runtime
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./credentials.json:/app/credentials.json:ro
+      - app_data:/app/data
+
+  frontend:
+    image: ""  # disable the node:20-alpine image used in dev
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    volumes: []
+    ports:
+      - "8080:80"
+    command: []   # nginx default

@@ -1,0 +1,65 @@
+# Render blueprint — drop-in deployment.
+# Run from the repo root: `render blueprint launch` (or use the Render dashboard).
+#
+# Required env vars to set in the Render UI:
+#   GEMINI_API_KEY · RESEND_API_KEY · CALCOM_API_KEY · CALCOM_EVENT_TYPE_ID
+#   GMAIL credentials.json must be uploaded as a secret file.
+#   OAUTH_CALLBACK_URL must match the Render API service URL + /oauth/callback.
+
+services:
+  - type: web
+    name: autoemail-api
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: autoemail-pg
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: autoemail-redis
+          property: connectionString
+
+  - type: worker
+    name: autoemail-worker
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: python -m app.workers.agent_worker
+    autoDeploy: true
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: autoemail-pg
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: autoemail-redis
+          property: connectionString
+
+  - type: web
+    name: autoemail-frontend
+    env: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    autoDeploy: true
+
+  - type: redis
+    name: autoemail-redis
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: autoemail-pg
+    plan: free
+    postgresMajorVersion: 16
